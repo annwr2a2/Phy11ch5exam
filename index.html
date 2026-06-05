@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاختبار الشامل للوحدة الخامسة - فيزياء</title>
+    
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #1e40af;
+            --secondary-color: #0f766e;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --success-color: #15803d;
+            --error-color: #b91c1c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            font-size: 16px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        header h1 { margin: 0 0 10px 0; font-size: 24px; }
+        header p { margin: 5px 0; font-size: 15px; opacity: 0.9; }
+
+        .score-counter {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .laws-box {
+            background-color: #e0f2fe;
+            border-right: 5px solid var(--primary-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .laws-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            direction: ltr;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .laws-grid div { background: white; padding: 10px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        .quiz-card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .question-text { font-size: 18px; font-weight: bold; margin-bottom: 20px; line-height: 1.6; }
+
+        .options-list { display: grid; gap: 10px; }
+
+        .option-item {
+            background-color: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid #e2e8f0;
+            font-size: 16px;
+        }
+
+        .option-item:hover { background-color: #f1f5f9; border-color: #cbd5e1; }
+
+        .option-item.correct {
+            background-color: #dcfce7 !important;
+            border-color: var(--success-color) !important;
+            color: #14532d !important;
+            font-weight: bold;
+        }
+
+        .option-item.wrong {
+            background-color: #fee2e2 !important;
+            border-color: var(--error-color) !important;
+            color: #7f1d1d !important;
+        }
+
+        .disabled { pointer-events: none; }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f0fdf4;
+            border-right: 4px solid var(--secondary-color);
+            border-radius: 6px;
+            display: none;
+            line-height: 1.6;
+        }
+
+        #final-result-box {
+            display: none;
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            margin-top: 30px;
+        }
+
+        .score-text { font-size: 32px; font-weight: bold; color: var(--secondary-color); margin: 15px 0; }
+        
+        .restart-btn {
+            background-color: var(--primary-color);
+            color: white; border: none; padding: 12px 25px;
+            font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .score-counter { position: static; display: block; text-align: center; margin-bottom: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="score-counter" id="live-score">المجابة: 0 / 38</div>
+
+<div class="container">
+    <header>
+        <h1>بنك أسئلة الوحدة الخامسة (المعادلات الاحترافية)</h1>
+        <p>إعداد: أ. أنور البلوشي | برمجة وتنسيق ذكي: Gemini</p>
+    </header>
+
+    <div class="laws-box">
+        <div style="font-weight:bold; color:var(--primary-color); margin-bottom:10px;">📌 القوانين الأساسية:</div>
+        <div class="laws-grid">
+            <div>\( P = m \cdot v \)</div>
+            <div>\( \Delta P = m(v - u) \)</div>
+            <div>\( F = \frac{\Delta P}{\Delta t} \)</div>
+            <div>\( KE = \frac{1}{2} m v^2 \)</div>
+            <div>\( \Delta P_y = 2mv \sin(\theta) \)</div>
+        </div>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div id="final-result-box">
+        <h2>🎉 اكتمل الاختبار الشامل!</h2>
+        <p class="score-text" id="final-score-display">0 / 38</p>
+        <p id="final-feedback" style="font-size: 18px;"></p>
+        <button class="restart-btn" onclick="window.location.reload()">إعادة الاختبار</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "ما الوصف الصحيح للكميات الموضحة في التصادمات غير المرنة؟",
+            options: [
+                "كمية التحرك محفوظة | الطاقة الكلية محفوظة | طاقة الحركة غير محفوظة",
+                "كمية التحرك محفوظة | الطاقة الكلية غير محفوظة | طاقة الحركة محفوظة",
+                "كمية التحرك غير محفوظة | الطاقة الكلية محفوظة | طاقة الحركة غير محفوظة",
+                "كمية التحرك غير محفوظة | الطاقة الكلية غير محفوظة | طاقة الحركة محفوظة"
+            ],
+            correct: 0,
+            exp: "في النظام المعزول كمية التحرك والطاقة الكلية محفوظتان، لكن طاقة الحركة تفقد في التصادمات غير المرنة."
+        },
+        {
+            question: "ينص مبدأ حفظ كمية التحرك على أن:",
+            options: [
+                "القوة تساوي معدل التغير في كمية التحرك.",
+                "كمية التحرك هي حاصل ضرب الكتلة في السرعة.",
+                "طاقة الحركة الكلية محفوظة دائماً.",
+                "كمية التحرك الكلية للنظام تبقى ثابته عندما لا توجد قوة محصلة خارجية."
+            ],
+            correct: 3,
+            exp: "الشرط الأساسي لحفظ الزخم هو انعدام القوى الخارجية المحصلة."
+        },
+        {
+            question: String.raw`أي مما يلي هو الوحدة الصحيحة لقياس كمية التحرك؟`,
+            options: [
+                String.raw`\( \text{N} \cdot \text{s}^{-1} \)`,
+                String.raw`\( \text{N} \cdot \text{s} \)`,
+                String.raw`\( \text{kg} \cdot \text{m}^{-1} \cdot \text{s} \)`,
+                String.raw`\( \text{kg} \cdot \text{m} \cdot \text{s}^{-2} \)`
+            ],
+            correct: 1,
+            exp: String.raw`من العلاقة \( \Delta P = F \cdot \Delta t \)، وحدة كمية التحرك تكافئ نيوتن في ثانية.`
+        },
+        {
+            question: "أي الكميات التالية تساوي معدل زيادة كمية حركة جسم يسقط سقوطاً حراً؟",
+            options: [
+                "طاقة الوضع الجاذبية",
+                "السرعة",
+                "الوزن",
+                "الطاقة الحركية"
+            ],
+            correct: 2,
+            exp: String.raw`حسب قانون نيوتن الثاني \( F = \frac{\Delta P}{\Delta t} \)، والقوة الوحيدة المؤثرة في السقوط الحر هي قوة الوزن.`
+        },
+        {
+            question: "أي مما يلي يعطي تغير كمية التحرك لجسم؟",
+            options: [
+                "ميل منحنى القوة - الزمن",
+                "ميل منحنى القوة - المسافة",
+                "المساحة تحت منحنى القوة - الزمن",
+                "المساحة تحت منحنى القوة - المسافة"
+            ],
+            correct: 2,
+            exp: "المساحة المحصورة تحت منحنى القوة والزمن تمثل رياضياً الدفع (التغير في كمية التحرك)."
+        },
+        {
+            question: String.raw`تتحرك سيارة كتلتها \( 600 \text{ kg} \) وتتسارع من \( 5 \text{ m/s} \) إلى \( 35 \text{ m/s} \) خلال \( 30 \text{ s} \). احسب مقدار القوة المحصلة.`,
+            options: [
+                String.raw`\( 300 \text{ N} \)`,
+                String.raw`\( 400 \text{ N} \)`,
+                String.raw`\( 500 \text{ N} \)`,
+                String.raw`\( 600 \text{ N} \)`
+            ],
+            correct: 3,
+            exp: String.raw`\( F = m \frac{v-u}{t} = 600 \times \frac{30}{30} = 600 \text{ N} \).`
+        },
+        {
+            question: String.raw`رأس مطرقة كتلته \( 0.15 \text{ kg} \) وسرعته \( 8.03 \text{ m/s} \) توقف بعد طرق مسمار. احسب التغير في كمية التحرك.`,
+            options: [
+                String.raw`\( 0.6 \text{ kg}\cdot\text{m/s} \)`,
+                String.raw`\( 1.2 \text{ kg}\cdot\text{m/s} \)`,
+                String.raw`\( 1.8 \text{ kg}\cdot\text{m/s} \)`,
+                String.raw`\( 2.4 \text{ kg}\cdot\text{m/s} \)`
+            ],
+            correct: 1,
+            exp: String.raw`\( \Delta P = m(v-u) = 0.15(0 - 8.03) \approx -1.2 \text{ kg}\cdot\text{m/s} \). المقدار هو 1.2.`
+        },
+        {
+            question: String.raw`بناءً على السؤال السابق، إذا كان زمن التلامس \( 2.25 \text{ ms} \)، فما القوة المؤثرة؟`,
+            options: [
+                String.raw`\( 240 \text{ N} \)`,
+                String.raw`\( 400 \text{ N} \)`,
+                String.raw`\( 533 \text{ N} \)`,
+                String.raw`\( 610 \text{ N} \)`
+            ],
+            correct: 2,
+            exp: String.raw`\( F = \frac{\Delta P}{\Delta t} = \frac{1.2}{2.25 \times 10^{-3}} = 533.3 \text{ N} \).`
+        },
+        {
+            question: "تؤثر قوة محصلة ثابتة على جسم. أي الرسوم البيانية يمثل تغير الزخم مع الزمن؟",
+            options: [
+                "خط أفقي",
+                "خط مائل للأعلى بميل ثابت",
+                "منحنى مقعر للأعلى",
+                "منحنى متناقص الميل"
+            ],
+            correct: 1,
+            exp: "لأن القوة ثابتة، وميل منحنى الزخم والزمن يعبر عن القوة، يجب أن يكون الميل ثابتاً (خط مستقيم مائل)."
+        },
+        {
+            question: "تزداد القوة ببطء مع الزمن. ما شكل منحنى الزخم-الزمن؟",
+            options: [
+                "خط مستقيم",
+                "منحنى يزداد ميله (مقعر للأعلى)",
+                "خط أفقي",
+                "منحنى يقل ميله"
+            ],
+            correct: 1,
+            exp: "زيادة القوة تعني زيادة الميل مع الزمن، مما ينتج عنه منحنى مقعر للأعلى."
+        },
+        {
+            question: String.raw`كرة كتلتها \( 0.25 \text{ kg} \) بسرعة \( 1.2 \text{ m/s} \) تصطدم بكرة ثانية تقابلها بسرعة \( 0.3 \text{ m/s} \) وتلتحمان. إذا كانت كتلة الثانية نصف الأولى، فما سرعتهما؟`,
+            options: [
+                String.raw`\( 0.45 \text{ m/s} \)`,
+                String.raw`\( 0.75 \text{ m/s} \)`,
+                String.raw`\( 0.70 \text{ m/s} \)`,
+                String.raw`\( 0.90 \text{ m/s} \)`
+            ],
+            correct: 2,
+            exp: String.raw`الزخم قبل = \( (0.25)(1.2) - (0.125)(0.3) = 0.30 - 0.0375 = 0.2625 \). السرعة = \( \frac{0.2625}{0.375} = 0.70 \text{ m/s} \).`
+        },
+        {
+            question: String.raw`تتحرك كرة كتلتها \( 60 \text{ g} \) بسرعة \( 30 \text{ m/s} \) وترتد باتجاه معاكس بسرعة \( 50 \text{ m/s} \). احسب التغير في الزخم.`,
+            options: [
+                String.raw`\( 2.4 \text{ N}\cdot\text{s} \)`,
+                String.raw`\( 0.6 \text{ N}\cdot\text{s} \)`,
+                String.raw`\( 4.8 \text{ N}\cdot\text{s} \)`,
+                String.raw`\( 2.7 \text{ N}\cdot\text{s} \)`
+            ],
+            correct: 2,
+            exp: String.raw`\( \Delta P = m(v - u) = 0.06(50 - (-30)) = 0.06(80) = 4.8 \text{ N}\cdot\text{s} \).`
+        },
+        {
+            question: String.raw`في انفجار، انقسم جسم كتلته \( M \) إلى جسمين يتحركان باتجاهين متعاكسين بنفس السرعة. ما كتلة كل جسم؟`,
+            options: [
+                String.raw`كتلة الأيسر \( \frac{M}{2} \) ، كتلة الأيمن \( \frac{M}{2} \)`,
+                String.raw`كتلة الأيسر \( M \) ، كتلة الأيمن \( M \)`,
+                String.raw`كتلة الأيسر \( 2M \) ، كتلة الأيمن \( 2M \)`,
+                String.raw`كتلة الأيسر \( \frac{M}{4} \) ، كتلة الأيمن \( \frac{3M}{4} \)`
+            ],
+            correct: 0,
+            exp: String.raw`ليكون الزخم الكلي صفراً مع سرعات متساوية ومتعاكسة، يجب أن تكون الكتل متساوية \( \frac{M}{2} \).`
+        },
+        {
+            question: String.raw`شاحنة \( 20000 \text{ kg} \) سرعتها \( 5.5 \text{ m/s} \) تصطدم بسيارة \( 2000 \text{ kg} \) متوقفة وتلتحمان. احسب سرعتهما.`,
+            options: [
+                String.raw`\( 5.5 \text{ m/s} \)`,
+                String.raw`\( 5.0 \text{ m/s} \)`,
+                String.raw`\( 2.75 \text{ m/s} \)`,
+                String.raw`\( 1.5 \text{ m/s} \)`
+            ],
+            correct: 1,
+            exp: String.raw`\( v = \frac{m_1 u_1}{m_1 + m_2} = \frac{20000 \times 5.5}{22000} = 5.0 \text{ m/s} \).`
+        },
+        {
+            question: String.raw`احسب مقدار النقص في الطاقة الحركية للتصادم السابق بين الشاحنة والسيارة.`,
+            options: [
+                String.raw`\( 300000 \text{ J} \)`,
+                String.raw`\( 150000 \text{ J} \)`,
+                String.raw`\( 275000 \text{ J} \)`,
+                String.raw`\( 27500 \text{ J} \)`
+            ],
+            correct: 3,
+            exp: String.raw`\( KE_{before} = \frac{1}{2}(20000)(5.5)^2 = 302500 \text{ J} \). \( KE_{after} = \frac{1}{2}(22000)(5)^2 = 275000 \text{ J} \). الفرق = \( 27500 \text{ J} \).`
+        },
+        {
+            question: String.raw`سقطت كرة \( 0.2 \text{ kg} \) بسرعة \( 6 \text{ m/s} \) وارتدت بسرعة \( 1.2 \text{ m/s} \). استغرق التلامس \( 0.06 \text{ s} \). ما القوة المؤثرة؟`,
+            options: [
+                String.raw`\( 15 \text{ N} \)`,
+                String.raw`\( 24 \text{ N} \)`,
+                String.raw`\( 32 \text{ N} \)`,
+                String.raw`\( 60 \text{ N} \)`
+            ],
+            correct: 1,
+            exp: String.raw`\( \Delta P = 0.2(1.2 - (-6)) = 1.44 \). \( F = \frac{1.44}{0.06} = 24 \text{ N} \).`
+        },
+        {
+            question: String.raw`كرة سنوكر \( 160 \text{ g} \) اصطدمت مرناً بسرعة \( 3.0 \text{ m/s} \) وزاوية \( 30^\circ \) مع الطاولة. احسب التغير في الزخم العمودي.`,
+            options: [
+                String.raw`\( 0.24 \text{ kg}\cdot\text{m/s} \)`,
+                String.raw`\( 0.28 \text{ kg}\cdot\text{m/s} \)`,
+                String.raw`\( 0.42 \text{ kg}\cdot\text{m/s} \)`,
+                String.raw`\( 0.48 \text{ kg}\cdot\text{m/s} \)`
+            ],
+            correct: 3,
+            exp: String.raw`\( \Delta P_y = 2 m v \sin(30^\circ) = 2 \times 0.16 \times 3.0 \times 0.5 = 0.48 \text{ kg}\cdot\text{m/s} \).`
+        },
+        {
+            question: String.raw`تصادمت عربة \( 3 \text{ kg} \) بسرعتها \( 1.5 \text{ m/s} \) يميناً مع عربة \( 1 \text{ kg} \) سرعتها \( 2.5 \text{ m/s} \) يساراً والتحمتا. ما السرعة المشتركة؟`,
+            options: [
+                String.raw`\( 1.75 \text{ m/s} \) يساراً`,
+                String.raw`\( 1.75 \text{ m/s} \) يميناً`,
+                String.raw`\( 0.50 \text{ m/s} \) يميناً`,
+                String.raw`\( 0.25 \text{ m/s} \) يساراً`
+            ],
+            correct: 2,
+            exp: String.raw`الزخم الكلي = \( (3 \times 1.5) - (1 \times 2.5) = 4.5 - 2.5 = 2.0 \). السرعة = \( \frac{2}{4} = 0.50 \text{ m/s} \) يميناً.`
+        },
+        {
+            question: String.raw`كرة \( 1.4 \text{ kg} \) سرعتها \( 0.7 \text{ m/s} \) صدمت كرة \( 0.7 \text{ kg} \) عكسها بسرعة \( 0.2 \text{ m/s} \). ارتدت الأولى للخلف بسرعة \( 0.3 \text{ m/s} \). ما سرعة الثانية؟`,
+            options: [
+                String.raw`\( 0.6 \text{ m/s} \)`,
+                String.raw`\( 1.8 \text{ m/s} \)`,
+                String.raw`\( 1.0 \text{ m/s} \)`,
+                String.raw`\( 2.2 \text{ m/s} \)`
+            ],
+            correct: 1,
+            exp: String.raw`الزخم قبل = \( 0.84 \). بعد التصادم: \( 1.4(-0.3) + 0.7 v_2 = 0.84 \Rightarrow 0.7 v_2 = 1.26 \Rightarrow v_2 = 1.8 \text{ m/s} \).`
+        },
+        {
+            question: String.raw`مكعب \( 0.12 \text{ kg} \) يتحرك لليسار بـ \( 1.5 \text{ m/s} \) ضُرب بكرة \( 5 \text{ g} \) لليمين بـ \( 30 \text{ m/s} \). احسب سرعة التقارب النسبية قبل الاصطدام.`,
+            options: [
+                String.raw`\( 28.5 \text{ m/s} \)`,
+                String.raw`\( 30.0 \text{ m/s} \)`,
+                String.raw`\( 31.5 \text{ m/s} \)`,
+                String.raw`\( 33.0 \text{ m/s} \)`
+            ],
+            correct: 2,
+            exp: String.raw`في الاتجاهين المتعاكسين نجمع السرعات: \( 30 + 1.5 = 31.5 \text{ m/s} \).`
+        },
+        {
+            question: String.raw`في السؤال السابق، إذا التحمت الكرة بالمكعب، فما سرعتهما؟`,
+            options: [
+                String.raw`\( 0.18 \text{ m/s} \) لليسار`,
+                String.raw`\( 0.24 \text{ m/s} \) لليسار`,
+                String.raw`\( 0.27 \text{ m/s} \) لليمين`,
+                String.raw`\( 0.30 \text{ m/s} \) لليمين`
+            ],
+            correct: 1,
+            exp: String.raw`الزخم الكلي = \( (0.005 \times 30) - (0.12 \times 1.5) = 0.15 - 0.18 = -0.03 \). السرعة = \( \frac{-0.03}{0.125} = -0.24 \text{ m/s} \) (أي لليسار).`
+        },
+        {
+            question: String.raw`قطعة معدن طاقتها الحركية \( 3.125 \text{ J} \) وزخمها \( 1.25 \text{ kg}\cdot\text{m/s} \). احسب كتلتها.`,
+            options: [
+                String.raw`\( 0.15 \text{ kg} \)`,
+                String.raw`\( 0.25 \text{ kg} \)`,
+                String.raw`\( 0.50 \text{ kg} \)`,
+                String.raw`\( 0.75 \text{ kg} \)`
+            ],
+            correct: 1,
+            exp: String.raw`\( KE = \frac{P^2}{2m} \Rightarrow 3.125 = \frac{(1.25)^2}{2m} \Rightarrow 2m = 0.5 \Rightarrow m = 0.25 \text{ kg} \).`
+        },
+        {
+            question: String.raw`سفينة \( 4.4 \times 10^7 \text{ kg} \) تقترب بسرعة \( 22.6 \text{ m/s} \). المحرك يعطي قوة عكسية \( 18.4 \times 10^5 \text{ N} \). ما الزمن اللازم للتوقف؟`,
+            options: [
+                String.raw`\( 160 \text{ s} \)`,
+                String.raw`\( 540 \text{ s} \) (9 دقائق)`,
+                String.raw`\( 720 \text{ s} \) (12 دقيقة)`,
+                String.raw`\( 960 \text{ s} \)`
+            ],
+            correct: 1,
+            exp: String.raw`\( t = \frac{\Delta P}{F} = \frac{4.4 \times 10^7 \times 22.6}{18.4 \times 10^5} \approx 540 \text{ s} \).`
+        },
+        {
+            question: String.raw`تضرب كرة سطحاً أفقياً بزخم \( p \) وزاوية \( \theta \) وترتد بنفس الزخم. زمن التلامس \( t \). ما القوة العمودية؟`,
+            options: [
+                String.raw`\( \frac{p \cos \theta}{t} \)`,
+                String.raw`\( \frac{p \sin \theta}{t} \)`,
+                String.raw`\( \frac{2p \cos \theta}{t} \)`,
+                String.raw`\( \frac{2p \sin \theta}{t} \)`
+            ],
+            correct: 3,
+            exp: String.raw`التغير العمودي \( \Delta P_y = 2p \sin \theta \). القوة \( F = \frac{\Delta P_y}{t} = \frac{2p \sin \theta}{t} \).`
+        },
+        {
+            question: String.raw`عربتان نفس الاتجاه: \( 2 \text{ kg} \) بسرعة \( 4 \text{ m/s} \) و \( 4 \text{ kg} \) بسرعة \( 1 \text{ m/s} \). تلتحمان. ما الطاقة المفقودة؟`,
+            options: [
+                String.raw`\( 4 \text{ J} \)`,
+                String.raw`\( 6 \text{ J} \)`,
+                String.raw`\( 12 \text{ J} \)`,
+                String.raw`\( 14 \text{ J} \)`
+            ],
+            correct: 1,
+            exp: String.raw`الزخم الكلي 12. السرعة بعد 2. الطاقة قبل = \( 16 + 2 = 18 \text{ J} \). الطاقة بعد = \( \frac{1}{2}(6)(4) = 12 \text{ J} \). الفقد = \( 6 \text{ J} \).`
+        },
+        {
+            question: String.raw`جسم كتلته \( m \) بسرعة \( 5u \) يصطدم ويلتحم بجسم \( 5m \) يتحرك معه بسرعة \( u \). فما السرعة المشتركة؟`,
+            options: [
+                String.raw`\( 5u \)`,
+                String.raw`\( \frac{3}{10} u \)`,
+                String.raw`\( \frac{6}{5} u \)`,
+                String.raw`\( \frac{10}{6} u \)`
+            ],
+            correct: 3,
+            exp: String.raw`الزخم الكلي = \( 5mu + 5mu = 10mu \). السرعة \( v = \frac{10mu}{6m} = \frac{10}{6} u \).`
+        },
+        {
+            question: String.raw`رصاصة \( 30 \text{ g} \) بسرعة \( 60 \text{ m/s} \) تستقر في خشب \( M \). يتحركان معاً بسرعة \( 3 \text{ m/s} \). احسب \( M \).`,
+            options: [
+                String.raw`\( 0.18 \text{ kg} \)`,
+                String.raw`\( 0.30 \text{ kg} \)`,
+                String.raw`\( 0.36 \text{ kg} \)`,
+                String.raw`\( 0.57 \text{ kg} \)`
+            ],
+            correct: 3,
+            exp: String.raw`\( 0.03 \times 60 = (0.03 + M) \times 3 \Rightarrow 1.8 = 0.09 + 3M \Rightarrow 3M = 1.71 \Rightarrow M = 0.57 \text{ kg} \).`
+        },
+        {
+            question: "في التصادم المرن تماماً بين كتلتين، أي من المعادلات الرياضية التالية يُعتبر غير صحيح؟",
+            options: [
+                String.raw`\( m_1(u_1 - v_1) = m_2(v_2 - u_2) \)`,
+                String.raw`\( v_2 + u_2 = v_1 + u_1 \)`,
+                String.raw`\( m_1 u_1^2 - m_1 v_1^2 = m_2 v_2^2 - m_2 u_2^2 \)`,
+                String.raw`\( m_1(u_1 - v_1)^2 = m_2(u_2 - v_2)^2 \)`
+            ],
+            correct: 3,
+            exp: String.raw`المعادلة \( m_1(u_1 - v_1)^2 = m_2(u_2 - v_2)^2 \) رياضياً لا تعبر عن حفظ الطاقة أو الزخم.`
+        },
+        {
+            question: String.raw`كرة \( m \) بسرعة \( v \) تصدم كرة ساكنة \( 2m \) وتلتحمان. ما نسبة الطاقة المفقودة؟`,
+            options: [
+                String.raw`\( \frac{1}{3} \)` + " (33%)",
+                String.raw`\( \frac{2}{3} \)` + " (67%)",
+                String.raw`\( \frac{1}{9} \)` + " (11%)",
+                String.raw`\( \frac{8}{9} \)` + " (89%)"
+            ],
+            correct: 1,
+            exp: String.raw`السرعة بعد \( \frac{v}{3} \). الطاقة المتبقية \( \frac{1}{3} \). المفقودة \( 1 - \frac{1}{3} = \frac{2}{3} \).`
+        },
+        {
+            question: String.raw`بندول باليستي كرية \( m \) وسرعة \( u \) بلوح \( M \)، السرعة \( v \). إذا استبدلت بـ \( 2m \) و \( 2u \) واللوح \( 2M \)، فما السرعة المشتركة الجديدة؟`,
+            options: [
+                String.raw`\( v \)`,
+                String.raw`\( 2v \)`,
+                String.raw`\( 4v \)`,
+                String.raw`\( \sqrt{2} v \)`
+            ],
+            correct: 1,
+            exp: String.raw`\( v_{new} = \frac{(2m)(2u)}{2M + 2m} = 2 \left( \frac{mu}{M+m} \right) = 2v \).`
+        },
+        {
+            question: String.raw`تنزلق عربة \( P \) كتلتها \( 0.3 \text{ kg} \) بسرعة \( 1.2 \text{ m/s} \) وعربة \( Q \) بكتلة \( 0.6 \text{ kg} \) بسرعة \( -1.8 \text{ m/s} \). تصادم مرن، ما سرعة \( P \) بعد التصادم؟`,
+            options: [
+                String.raw`\( 1.2 \text{ m/s} \)`,
+                String.raw`\( -2.0 \text{ m/s} \)`,
+                String.raw`\( -2.8 \text{ m/s} \)`,
+                String.raw`\( -3.6 \text{ m/s} \)`
+            ],
+            correct: 2,
+            exp: String.raw`بتطبيق حفظ الزخم وحفظ السرعة النسبية، نجد أن عربة \( P \) ترتد بسرعة \( -2.8 \text{ m/s} \).`
+        },
+        {
+            question: String.raw`علبة متفجرة انقسمت لثلاث: شظيتان \( 40 \text{ g} \) بزاوية \( 60^\circ \) يميناً ويساراً، والثالثة \( 130 \text{ g} \) للأسفل بـ \( 9.7 \text{ m/s} \). احسب سرعة إحدى الشظيتين العلويتين.`,
+            options: [
+                String.raw`\( 12.0 \text{ m/s} \)`,
+                String.raw`\( 14.6 \text{ m/s} \)`,
+                String.raw`\( 18.2 \text{ m/s} \)`,
+                String.raw`\( 21.4 \text{ m/s} \)`
+            ],
+            correct: 2,
+            exp: String.raw`حفظ الزخم عمودياً: \( 2(0.04) v \sin(60^\circ) = 0.13 \times 9.7 \Rightarrow v \approx 18.2 \text{ m/s} \).`
+        },
+        {
+            question: String.raw`جزيء \( P \) بسرعة \( 320 \text{ m/s} \) صدم \( Q \) ساكناً. انحرف \( P \) بسرعة \( 180 \) بزاوية \( 55^\circ \) و \( Q \) بسرعة \( v \) بزاوية \( 34^\circ \). ما \( v \)؟`,
+            options: [
+                String.raw`\( 120 \text{ m/s} \)`,
+                String.raw`\( 140 \text{ m/s} \)`,
+                String.raw`\( 180 \text{ m/s} \)`,
+                String.raw`\( 260 \text{ m/s} \)`
+            ],
+            correct: 3,
+            exp: String.raw`بحفظ الزخم أفقياً للكتل المتساوية: \( 320 = 180 \cos(55^\circ) + v \cos(34^\circ) \Rightarrow v \approx 260 \text{ m/s} \).`
+        },
+        {
+            question: "يصدر صوت عند اصطدام جسمين وينطلق كلاهما لليمين. أي المعادلات صحيحة؟",
+            options: [
+                "التغير في كمية التحرك للجسم X = التغير في كمية التحرك للجسم Y",
+                "القوة المؤثرة على X = القوة المؤثرة على Y",
+                "الطاقة الحركية الكلية قبل = الطاقة الحركية الكلية بعد",
+                "كمية التحرك الكلية قبل التصادم = كمية التحرك الكلية بعد التصادم"
+            ],
+            correct: 3,
+            exp: "لأنه نظام معزول فالزخم محفوظ الكلي، لكن الصوت يعني أن الطاقة الحركية غير محفوظة."
+        },
+        {
+            question: "أي من التصادمات التالية يمثل اصطداماً تام المرونة؟",
+            options: [
+                "السرعة النسبية للاقتراب = السرعة النسبية للابتعاد",
+                "الجسمان يلتصقان معاً",
+                "يتوقف الجسمان عن الحركة",
+                "ترتد الكرتان بنصف السرعة"
+            ],
+            correct: 0,
+            exp: "الشرط الأساسي للتصادم المرن تماماً هو حفظ الطاقة الحركية والذي يتجلى في تساوي سرعة التقارب مع الابتعاد."
+        },
+        {
+            question: String.raw`متزلج \( 64 \text{ kg} \) ومدربه \( 80 \text{ kg} \) تدافعا من السكون. إذا تحرك المتزلج بسرعة \( 3.6 \text{ m/s} \) يساراً، فما سرعة المدرب؟`,
+            options: [
+                String.raw`\( 2.88 \text{ m/s} \) يميناً`,
+                String.raw`\( 3.1 \text{ m/s} \) يميناً`,
+                String.raw`\( 0.022 \text{ m/s} \) يميناً`,
+                String.raw`\( 3.11 \text{ m/s} \) يساراً`
+            ],
+            correct: 0,
+            exp: String.raw`\( 64(-3.6) + 80v = 0 \Rightarrow 80v = 230.4 \Rightarrow v = 2.88 \text{ m/s} \) (الاتجاه الموجب أي يميناً).`
+        },
+        {
+            question: "ماذا يحدث لكمية التحرك الخطية لنظام معزول عند ارتفاع الحرارة بالاحتكاك أثناء تصادم؟",
+            options: [
+                "تقل",
+                "تزداد",
+                "تظل ثابتة",
+                "تتذبذب"
+            ],
+            correct: 2,
+            exp: "الزخم الكلي للنظام المعزول يظل محفوظاً دائماً مهما كان نوع التصادم (مرن أو غير مرن)."
+        },
+        {
+            question: "جسم متحرك صدم جسماً ساكناً مساوياً له بالكتلة تصادماً مرناً بأبعاد واحدة. ماذا يحدث؟",
+            options: [
+                "يتبادلان السرعات (يتوقف الأول ويتحرك الثاني بسرعة الأول)",
+                "يرتد الأول بنفس السرعة",
+                "يلتحمان بنصف السرعة",
+                "يتوقفان تماماً"
+            ],
+            correct: 0,
+            exp: "في التصادم المرن تماماً في بعد واحد لكتل متساوية، يحدث تبادل كامل للسرعات."
+        }
+    ];
+
+    const quizContainer = document.getElementById('quiz-container');
+    let score = 0;
+    let answeredCount = 0;
+
+    function loadQuiz() {
+        quizContainer.innerHTML = '';
+        quizData.forEach((q, qIndex) => {
+            const card = document.createElement('div');
+            card.className = 'quiz-card';
+            
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerHTML = `${qIndex + 1}. ${q.question}`;
+            card.appendChild(qText);
+
+            const optionsList = document.createElement('div');
+            optionsList.className = 'options-list';
+
+            q.options.forEach((option, oIndex) => {
+                const item = document.createElement('div');
+                item.className = 'option-item';
+                item.innerHTML = option;
+                item.onclick = function() { checkAnswer(qIndex, oIndex, item); };
+                optionsList.appendChild(item);
+            });
+
+            card.appendChild(optionsList);
+
+            const expDiv = document.createElement('div');
+            expDiv.className = 'explanation';
+            expDiv.id = `exp-${qIndex}`;
+            expDiv.innerHTML = `💡 <b>التحليل:</b> ${q.exp}`;
+            card.appendChild(expDiv);
+
+            quizContainer.appendChild(card);
+        });
+
+        if (window.MathJax) MathJax.typesetPromise();
+    }
+
+    function checkAnswer(qIndex, oIndex, selectedElement) {
+        const parent = selectedElement.parentNode;
+        const options = parent.querySelectorAll('.option-item');
+        const q = quizData[qIndex];
+
+        options.forEach(el => el.classList.add('disabled'));
+
+        if (oIndex === q.correct) {
+            selectedElement.classList.add('correct');
+            score++;
+        } else {
+            selectedElement.classList.add('wrong');
+            options[q.correct].classList.add('correct');
+        }
+
+        document.getElementById(`exp-${qIndex}`).style.display = 'block';
+        answeredCount++;
+        document.getElementById('live-score').innerText = `المجابة: ${answeredCount} / ${quizData.length}`;
+
+        if (answeredCount === quizData.length) showResult();
+    }
+
+    function showResult() {
+        const resultBox = document.getElementById('final-result-box');
+        resultBox.style.display = 'block';
+        document.getElementById('final-score-display').innerText = `${score} من أصل ${quizData.length}`;
+        
+        let feedback = score === quizData.length ? "علامة كاملة! أسطورة في الفيزياء 🎯" :
+                       score >= quizData.length * 0.7 ? "أداء مبهر وممتاز! راجع الأخطاء للكمال 🌟" :
+                       "أداء جيد، اقرأ التوضيحات الرياضية لتقوية مهاراتك 📚";
+        document.getElementById('final-feedback').innerText = feedback;
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    loadQuiz();
+</script>
+
+</body>
+</html>
